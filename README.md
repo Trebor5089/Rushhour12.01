@@ -90,7 +90,7 @@ target/site/jacoco/index.html
 
 ## 9. Készítette
 
-- Név: [Saját neved]
-- Tantárgy: [Tantárgy neve]
-- Intézmény: [Intézmény neve]
+- Név: Bartha Róbert
+- Tantárgy: ProgTech
+- Intézmény: Nyíregházi Egyetem
 - Készítés éve: 2026
