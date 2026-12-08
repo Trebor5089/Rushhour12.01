@@ -1,0 +1,224 @@
+
+package hu.nye.progtech.logic;
+
+import hu.nye.progtech.model.LeaderboardEntry;
+import hu.nye.progtech.model.Move;
+
+import java.util.List;
+import java.util.Scanner;
+
+public class GameController {
+
+    private final CompetitionGame jatek;
+    private final BoardPrinter megjelenito;
+    private final Scanner scanner;
+    private final LeaderboardRepository ranglistaTarolo;
+
+    private boolean gyozelemElmentve;
+
+    private static final int MAXIMALIS_GEP_LEPES = 1000;
+    private static final int RANGLISTA_MERETE = 10;
+
+    public GameController(CompetitionGame jatek) {
+        this(jatek, new Scanner(System.in));
+    }
+
+    public GameController(CompetitionGame jatek, Scanner scanner) {
+        this(jatek, scanner, new LeaderboardRepository());
+    }
+
+    public GameController(
+            CompetitionGame jatek,
+            Scanner scanner,
+            LeaderboardRepository ranglistaTarolo) {
+
+        if (jatek == null || scanner == null || ranglistaTarolo == null) {
+            throw new IllegalArgumentException(
+                    "A játék, a bemenet és a ranglistatároló nem lehet null!"
+            );
+        }
+
+        this.jatek = jatek;
+        this.scanner = scanner;
+        this.ranglistaTarolo = ranglistaTarolo;
+        this.megjelenito = new BoardPrinter();
+        this.gyozelemElmentve = false;
+    }
+
+    public void indit() {
+
+        System.out.println("=== RUSH HOUR VERSENY ===");
+        System.out.println("Játékos: " + jatek.emberiJatekos().nev());
+        System.out.println("Ellenfél: " + jatek.gepiJatekos().nev());
+
+        while (!jatek.emberBefejezte()) {
+
+            System.out.println("\n=== SAJÁT PÁLYÁD ===");
+            megjelenito.megjelenit(jatek.emberiTabla());
+
+            System.out.println(
+                    "Lépéseid száma: " + jatek.emberiLepesek()
+            );
+
+            System.out.print("Mozgatandó jármű azonosítója: ");
+            String azonosito = scanner.nextLine().trim();
+
+            System.out.print("Elmozdulás (pl. 2, -1 vagy 3): ");
+
+            int eltoltas;
+
+            try {
+                eltoltas = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException hiba) {
+                System.out.println("Hibás számot adtál meg!");
+                continue;
+            }
+
+            try {
+                Move lepes = new Move(azonosito, eltoltas);
+
+                if (jatek.emberiLepes(lepes)) {
+
+                    System.out.println("Sikeres lépés!");
+
+                    if (!jatek.gepBefejezte()
+                            && !jatek.gepFeladta()) {
+                        gepLepesMegjelenitese();
+                    }
+
+                } else {
+                    System.out.println("Érvénytelen lépés!");
+                }
+
+            } catch (IllegalArgumentException hiba) {
+                System.out.println(hiba.getMessage());
+            }
+        }
+
+        System.out.println("\nKijuttattad a céljárművet!");
+
+        int gepiProbalkozasok = 0;
+
+        while (!jatek.gepBefejezte()
+                && !jatek.gepFeladta()
+                && gepiProbalkozasok < MAXIMALIS_GEP_LEPES) {
+
+            boolean sikeres = jatek.gepAutomatikusLepes();
+
+            if (!sikeres) {
+                System.out.println(
+                        "A gép nem tudott további lépést tenni."
+                );
+                break;
+            }
+
+            gepiProbalkozasok++;
+
+            gepAllapotMegjelenitese();
+        }
+
+        if (!jatek.gepBefejezte()
+                && !jatek.gepFeladta()
+                && gepiProbalkozasok >= MAXIMALIS_GEP_LEPES) {
+
+            System.out.println(
+                    "A gép elérte az 1000 további lépéses korlátot."
+            );
+
+            jatek.gepFelad();
+        }
+
+        eredmenyMegjelenitese();
+        ranglistaMegjelenitese();
+    }
+
+    private void gepLepesMegjelenitese() {
+
+        if (jatek.gepAutomatikusLepes()) {
+            gepAllapotMegjelenitese();
+        } else {
+            System.out.println(
+                    "A gép nem tudott további lépést tenni."
+            );
+        }
+    }
+
+    private void gepAllapotMegjelenitese() {
+
+        System.out.println("\n=== A GÉP LÉPETT ===");
+
+        System.out.println(
+                "Gép lépéseinek száma: " + jatek.gepiLepesek()
+        );
+
+        megjelenito.megjelenit(jatek.gepiTabla());
+    }
+
+    private void eredmenyMegjelenitese() {
+
+        System.out.println("\n=== VERSENY EREDMÉNYE ===");
+
+        System.out.println(
+                jatek.emberiJatekos().nev()
+                        + " lépéseinek száma: "
+                        + jatek.emberiLepesek()
+        );
+
+        System.out.println(
+                jatek.gepiJatekos().nev()
+                        + " lépéseinek száma: "
+                        + jatek.gepiLepesek()
+        );
+
+        if (jatek.jatekVege()) {
+
+            System.out.println(jatek.eredmeny());
+
+            if (jatek.emberNyert() && !gyozelemElmentve) {
+
+                ranglistaTarolo.gyozelemRogzitese(
+                        jatek.emberiJatekos().nev()
+                );
+
+                gyozelemElmentve = true;
+
+                System.out.println(
+                        "A győzelmedet elmentettük a ranglistába!"
+                );
+            }
+
+        } else {
+            System.out.println(
+                    "A verseny nem fejeződött be teljesen."
+            );
+        }
+    }
+
+    private void ranglistaMegjelenitese() {
+
+        System.out.println("\n=== TOP 10 RANGLISTA ===");
+
+        List<LeaderboardEntry> ranglista =
+                ranglistaTarolo.ranglistaLekerdezese(
+                        RANGLISTA_MERETE
+                );
+
+        if (ranglista.isEmpty()) {
+            System.out.println("A ranglista jelenleg üres.");
+            return;
+        }
+
+        for (int i = 0; i < ranglista.size(); i++) {
+
+            LeaderboardEntry bejegyzes = ranglista.get(i);
+
+            System.out.println(
+                    (i + 1) + ". "
+                            + bejegyzes.nev()
+                            + " - "
+                            + bejegyzes.gyozelmek()
+                            + " győzelem"
+            );
+        }
+    }
+}

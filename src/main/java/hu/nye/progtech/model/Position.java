@@ -6,6 +6,9 @@ public class Position {
     private final int oszlop;
 
     public Position(int sor, int oszlop) {
+        if (sor < 0 || oszlop < 0) {
+            throw new IllegalArgumentException("A kordínáták nem lehetnek negatívak!");
+        }
         this.sor = sor;
         this.oszlop = oszlop;
     }
@@ -36,5 +39,12 @@ public class Position {
 @Override
 public int hashCode(){
         return java.util.Objects.hash(sor, oszlop);
-}
+        }
+@Override
+    public String toString() {
+        return "pozicio{" +
+                "sor=" + sor +
+                ", oszlop=" + oszlop +
+                '}';
+        }
 }
