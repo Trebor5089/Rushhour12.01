@@ -3,14 +3,21 @@ package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.Board;
 import hu.nye.progtech.model.Move;
+import hu.nye.progtech.model.Position;
 import hu.nye.progtech.model.Vehicle;
+import hu.nye.progtech.model.VehicleColor;
 import hu.nye.progtech.model.VehicleOrientation;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoardGeneratorTest {
 
@@ -37,6 +44,14 @@ class BoardGeneratorTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> generalo.general(6, 12, 6)
+        );
+    }
+
+    @Test
+    void nullNehezsegEsetenHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> generalo.general(6, 12, 7, null)
         );
     }
 
@@ -132,6 +147,244 @@ class BoardGeneratorTest {
                         new Move("A", tabla.oszlopokSzama())
                 ),
                 "A céljármű kijáratának kezdetben blokkoltnak kell lennie!"
+        );
+    }
+
+    @Test
+    void nullTablaEsetenNemFelelMegANehezsegnek() {
+        assertFalse(
+                generalo.megfelelNehezsegnek(
+                        null,
+                        AIDifficulty.KONNYU
+                )
+        );
+    }
+
+    @Test
+    void nullNehezsegEsetenNemFelelMegANehezsegnek() {
+        Board tabla = konnyuPalyaLetrehozasa();
+
+        assertFalse(
+                generalo.megfelelNehezsegnek(tabla, null)
+        );
+    }
+
+    @Test
+    void konnyuMegoldhatoPalyaMegfelel() {
+        Board tabla = konnyuPalyaLetrehozasa();
+
+        assertTrue(
+                generalo.megfelelNehezsegnek(
+                        tabla,
+                        AIDifficulty.KONNYU
+                )
+        );
+    }
+
+    @Test
+    void kozepesMegoldhatoPalyaMegfelel() {
+        Board tabla = kozepesPalyaLetrehozasa();
+
+        assertTrue(
+                generalo.megfelelNehezsegnek(
+                        tabla,
+                        AIDifficulty.KOZEPES
+                )
+        );
+    }
+
+    @Test
+    void nehezPalyaElutasitasraKerulHaNemElegOsszetett() {
+        Board tabla = nehezsegiKovetelmenyeketNemTeljesitoPalya();
+
+        assertFalse(
+                generalo.megfelelNehezsegnek(
+                        tabla,
+                        AIDifficulty.NEHEZ
+                )
+        );
+    }
+
+    @Test
+    void celjarmuNelkulNemFogadhatoElAPalya() {
+        Board tabla = new Board(
+                6,
+                12,
+                List.of()
+        );
+
+        assertFalse(
+                generalo.megfelelNehezsegnek(
+                        tabla,
+                        AIDifficulty.KONNYU
+                )
+        );
+    }
+
+    @Test
+    void tartalekPalyaGeneralasaMegfeleloMeretuTablatAd() {
+        Board tabla = generalo.tartalekPalyaGeneralasa(6, 12, 12);
+
+        assertNotNull(tabla);
+        assertEquals(6, tabla.sorokSzama());
+        assertEquals(12, tabla.oszlopokSzama());
+    }
+
+    @Test
+    void tartalekPalyaNegyAkadalytTartalmazACelJarmuUtjaban() {
+        Board tabla = generalo.tartalekPalyaGeneralasa(6, 12, 12);
+
+        Vehicle celJarmu = tabla.jarmuvek()
+                .stream()
+                .filter(jarmu -> jarmu.azonosito().equals("A"))
+                .findFirst()
+                .orElseThrow();
+
+        int celSor = celJarmu.kezdoPozicio().sor();
+
+        for (int i = 1; i <= 4; i++) {
+            String azonosito = "J" + i;
+
+            Vehicle akadaly = tabla.jarmuvek()
+                    .stream()
+                    .filter(jarmu ->
+                            jarmu.azonosito().equals(azonosito))
+                    .findFirst()
+                    .orElseThrow();
+
+            assertEquals(
+                    VehicleOrientation.FUGGOLEGES,
+                    akadaly.tajolas()
+            );
+
+            assertEquals(
+                    celSor,
+                    akadaly.kezdoPozicio().sor()
+            );
+        }
+    }
+
+    @Test
+    void tartalekPalyaCeljarmuveKijuttathato() {
+        Board tabla = generalo.tartalekPalyaGeneralasa(6, 12, 12);
+
+        for (int i = 1; i <= 4; i++) {
+            tabla = tabla.mozgat(
+                    new Move("J" + i, 1)
+            );
+        }
+
+        assertTrue(
+                tabla.celjarmuKijuthat(
+                        new Move("A", tabla.oszlopokSzama())
+                ),
+                "A négy akadály elmozdítása után a céljárműnek ki kell jutnia!"
+        );
+    }
+
+    private Board konnyuPalyaLetrehozasa() {
+        return new Board(
+                6,
+                12,
+                List.of(
+                        jarmu(
+                                "A",
+                                VehicleColor.PIROS,
+                                VehicleOrientation.VIZSZINTES,
+                                0,
+                                0
+                        ),
+                        jarmu(
+                                "J1",
+                                VehicleColor.KEK,
+                                VehicleOrientation.FUGGOLEGES,
+                                0,
+                                2
+                        )
+                )
+        );
+    }
+
+    private Board kozepesPalyaLetrehozasa() {
+        return new Board(
+                6,
+                12,
+                List.of(
+                        jarmu(
+                                "A",
+                                VehicleColor.PIROS,
+                                VehicleOrientation.VIZSZINTES,
+                                0,
+                                0
+                        ),
+                        jarmu(
+                                "J1",
+                                VehicleColor.KEK,
+                                VehicleOrientation.FUGGOLEGES,
+                                0,
+                                2
+                        ),
+                        jarmu(
+                                "J2",
+                                VehicleColor.ZOLD,
+                                VehicleOrientation.FUGGOLEGES,
+                                0,
+                                4
+                        )
+                )
+        );
+    }
+
+    private Board nehezsegiKovetelmenyeketNemTeljesitoPalya() {
+        return new Board(
+                6,
+                12,
+                List.of(
+                        jarmu(
+                                "A",
+                                VehicleColor.PIROS,
+                                VehicleOrientation.VIZSZINTES,
+                                0,
+                                0
+                        ),
+                        jarmu(
+                                "J1",
+                                VehicleColor.KEK,
+                                VehicleOrientation.FUGGOLEGES,
+                                0,
+                                2
+                        ),
+                        jarmu(
+                                "J2",
+                                VehicleColor.ZOLD,
+                                VehicleOrientation.FUGGOLEGES,
+                                0,
+                                4
+                        ),
+                        jarmu(
+                                "J3",
+                                VehicleColor.SARGA,
+                                VehicleOrientation.FUGGOLEGES,
+                                0,
+                                6
+                        )
+                )
+        );
+    }
+
+    private Vehicle jarmu(
+            String azonosito,
+            VehicleColor szin,
+            VehicleOrientation tajolas,
+            int sor,
+            int oszlop
+    ) {
+        return new Vehicle(
+                azonosito,
+                szin,
+                2,
+                tajolas,
+                new Position(sor, oszlop)
         );
     }
 }

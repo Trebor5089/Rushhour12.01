@@ -17,9 +17,10 @@ import java.util.Set;
 
 public class AIPlayer {
 
-    private static final int MAXIMALIS_BFS_ALLAPOT = 50000;
     private static final int KOZEPES_KERES_MELYSEGE = 2;
-    private static final int KOZEPES_MAX_ALLAPOT = 1500;
+    private static final int KOZEPES_MAX_ALLAPOT = 15;
+    private static final int NEHEZ_KERES_MELYSEGE = 6;
+    private static final int NEHEZ_MAX_ALLAPOT = 20;
     private static final int EMLÉKEZET_MERETE = 30;
 
     private final Random veletlen = new Random();
@@ -105,7 +106,7 @@ public class AIPlayer {
         return veletlenLepes(ujAllapototEredmenyezoLepesek);
     }
 
-    // KÖZEPES: rövid előretekintés és heurisztikus választás.
+    // KÖZEPES: két lépésre előretekintő keresés.
     private Move kozepesLepes(
             Board tabla,
             List<Move> lehetsegesLepesek) {
@@ -126,15 +127,15 @@ public class AIPlayer {
         );
     }
 
-    // NEHÉZ: szélességi keresés a legrövidebb megoldásért.
+    // NEHÉZ: hat lépésre előretekintő keresés.
     private Move nehezLepes(
             Board tabla,
             List<Move> lehetsegesLepesek) {
 
         Move keresesiEredmeny = keresMegoldast(
                 tabla,
-                Integer.MAX_VALUE,
-                MAXIMALIS_BFS_ALLAPOT
+                NEHEZ_KERES_MELYSEGE,
+                NEHEZ_MAX_ALLAPOT
         );
 
         if (keresesiEredmeny != null) {

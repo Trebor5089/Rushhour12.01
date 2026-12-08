@@ -78,9 +78,25 @@ public class Tutorial {
 
             System.out.println();
             System.out.print("Mozgatandó jármű azonosítója: ");
+
             String azonosito = scanner.nextLine().trim();
 
+            if (azonosito.isEmpty()) {
+                System.out.println(
+                        "Nem adtál meg járműazonosítót! Írd be: B"
+                );
+                continue;
+            }
+
+            if (!azonosito.equalsIgnoreCase("B")) {
+                System.out.println(
+                        "Most a B járművet kell mozgatnod!"
+                );
+                continue;
+            }
+
             System.out.print("Elmozdulás: ");
+
             String eltoltasSzoveg = scanner.nextLine().trim();
 
             int eltoltas;
@@ -88,12 +104,16 @@ public class Tutorial {
             try {
                 eltoltas = Integer.parseInt(eltoltasSzoveg);
             } catch (NumberFormatException hiba) {
-                System.out.println("Hibás számot adtál meg!");
+                System.out.println(
+                        "Hibás számot adtál meg! Az elmozdulás legyen -1."
+                );
                 continue;
             }
 
-            if (!azonosito.equals("B") || eltoltas != -1) {
-                System.out.println("Most a B járművet kell egy mezővel felfelé mozgatnod!");
+            if (eltoltas != -1) {
+                System.out.println(
+                        "Most a B járművet kell egy mezővel felfelé mozgatnod!"
+                );
                 continue;
             }
 

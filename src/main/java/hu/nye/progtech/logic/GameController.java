@@ -26,6 +26,7 @@ public class GameController {
     private final GameSaveManager mentesKezelo;
 
     private boolean gyozelemElmentve;
+    private boolean visszaAFomenube;
 
     public GameController(CompetitionGame jatek) {
         this(jatek, new Scanner(System.in));
@@ -52,6 +53,11 @@ public class GameController {
         this.megjelenito = new BoardPrinter();
         this.mentesKezelo = new GameSaveManager();
         this.gyozelemElmentve = false;
+        this.visszaAFomenube = false;
+    }
+
+    public boolean visszaAFomenube() {
+        return visszaAFomenube;
     }
 
     public void indit() {
@@ -69,23 +75,64 @@ public class GameController {
                     "Lépéseid száma: " + jatek.emberiLepesek()
             );
 
-            System.out.print(
-                    "Mozgatandó jármű azonosítója (MENTES = mentés): "
-            );
+            jatekMenuKiirasa();
+
+            System.out.print("Választás vagy járműazonosító: ");
+
+            if (!scanner.hasNextLine()) {
+                return;
+            }
 
             String azonosito = scanner.nextLine().trim();
 
-            if (azonosito.equalsIgnoreCase("MENTES")) {
+            if (azonosito.equalsIgnoreCase("M")
+                    || azonosito.equalsIgnoreCase("MENTES")) {
+
                 jatekMentese();
                 continue;
             }
 
-            System.out.print("Elmozdulás (pl. 2, -1 vagy 3): ");
+            if (azonosito.equalsIgnoreCase("F")) {
+                jatekMentese();
+
+                System.out.println(
+                        "Visszatérés a főmenübe..."
+                );
+
+                visszaAFomenube = true;
+                return;
+            }
+
+            if (azonosito.equals("0")) {
+                System.out.println(
+                        "Visszatérés a főmenübe mentés nélkül..."
+                );
+
+                visszaAFomenube = true;
+                return;
+            }
+
+            if (azonosito.isEmpty()) {
+                System.out.println(
+                        "Nem adtál meg járműazonosítót!"
+                );
+                continue;
+            }
+
+            System.out.print(
+                    "Elmozdulás (pl. 2, -1 vagy 3): "
+            );
+
+            if (!scanner.hasNextLine()) {
+                return;
+            }
 
             int eltoltas;
 
             try {
-                eltoltas = Integer.parseInt(scanner.nextLine().trim());
+                eltoltas = Integer.parseInt(
+                        scanner.nextLine().trim()
+                );
             } catch (NumberFormatException hiba) {
                 System.out.println("Hibás számot adtál meg!");
                 continue;
@@ -147,6 +194,16 @@ public class GameController {
 
         eredmenyMegjelenitese();
         ranglistaMegjelenitese();
+    }
+
+    private void jatekMenuKiirasa() {
+
+        System.out.println();
+        System.out.println("=== JÁTÉK MENÜ ===");
+        System.out.println("M - Játékállás mentése és folytatás");
+        System.out.println("F - Mentés és visszatérés a főmenübe");
+        System.out.println("0 - Visszatérés a főmenübe mentés nélkül");
+        System.out.println("Vagy add meg a mozgatandó jármű azonosítóját.");
     }
 
     private void jatekMentese() {
