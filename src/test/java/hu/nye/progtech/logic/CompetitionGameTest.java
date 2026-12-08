@@ -83,6 +83,44 @@ class CompetitionGameTest {
         return new Board(6, 12, jarmuvek);
     }
 
+    private Board tablaMozgasNelkul() {
+        List<Vehicle> jarmuvek = new ArrayList<>();
+
+        jarmuvek.add(new Vehicle(
+                "A",
+                VehicleColor.PIROS,
+                2,
+                VehicleOrientation.VIZSZINTES,
+                new Position(2, 0)
+        ));
+
+        jarmuvek.add(new Vehicle(
+                "J1",
+                VehicleColor.KEK,
+                2,
+                VehicleOrientation.FUGGOLEGES,
+                new Position(2, 2)
+        ));
+
+        jarmuvek.add(new Vehicle(
+                "J2",
+                VehicleColor.ZOLD,
+                2,
+                VehicleOrientation.FUGGOLEGES,
+                new Position(0, 2)
+        ));
+
+        jarmuvek.add(new Vehicle(
+                "J3",
+                VehicleColor.SARGA,
+                2,
+                VehicleOrientation.FUGGOLEGES,
+                new Position(4, 2)
+        ));
+
+        return new Board(6, 12, jarmuvek);
+    }
+
     private CompetitionGame ujJatek(Board tabla) {
         return new CompetitionGame(tabla, ember(), gep());
     }
@@ -125,12 +163,24 @@ class CompetitionGameTest {
     }
 
     @Test
-    void rosszJatekostipusHibatDob() {
+    void rosszEmberiJatekostipusHibatDob() {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new CompetitionGame(
                         nyitottTabla(),
                         gep(),
+                        gep()
+                )
+        );
+    }
+
+    @Test
+    void rosszGepiJatekostipusHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        ember(),
                         ember()
                 )
         );
@@ -156,11 +206,29 @@ class CompetitionGameTest {
     }
 
     @Test
-    void ervenytelenEmberiLepesNemValtoztatjaMegATablat() {
+    void alapertelmezettNehezsegKonnyu() {
+        CompetitionGame jatek = ujJatek(nyitottTabla());
+
+        assertEquals(AIDifficulty.KONNYU, jatek.nehezseg());
+    }
+
+    @Test
+    void beallitottNehezsegetMegorzi() {
+        CompetitionGame jatek = new CompetitionGame(
+                nyitottTabla(),
+                ember(),
+                gep(),
+                AIDifficulty.NEHEZ
+        );
+
+        assertEquals(AIDifficulty.NEHEZ, jatek.nehezseg());
+    }
+
+    @Test
+    void ervenytelenEmberiLepesNemValtoztatjaMegALepesszamot() {
         CompetitionGame jatek = ujJatek(nyitottTabla());
 
         assertFalse(jatek.emberiLepes(new Move("NINCS", 1)));
-
         assertEquals(0, jatek.emberiLepesek());
     }
 
@@ -217,7 +285,14 @@ class CompetitionGameTest {
         CompetitionGame jatek = ujJatek(nyitottTabla());
 
         assertFalse(jatek.gepiLepes(new Move("NINCS", 1)));
+        assertEquals(0, jatek.gepiLepesek());
+    }
 
+    @Test
+    void nullGepiLepesErvenytelen() {
+        CompetitionGame jatek = ujJatek(nyitottTabla());
+
+        assertFalse(jatek.gepiLepes(null));
         assertEquals(0, jatek.gepiLepesek());
     }
 
@@ -233,6 +308,25 @@ class CompetitionGameTest {
     }
 
     @Test
+    void befejezettGepNemLephetTobbet() {
+        CompetitionGame jatek = ujJatek(nyitottTabla());
+
+        assertTrue(jatek.gepiLepes(new Move("A", 12)));
+
+        assertFalse(jatek.gepiLepes(new Move("A", 1)));
+        assertEquals(1, jatek.gepiLepesek());
+    }
+
+    @Test
+    void befejezettGepNemVegezhetAutomatikusLepest() {
+        CompetitionGame jatek = ujJatek(nyitottTabla());
+
+        assertTrue(jatek.gepiLepes(new Move("A", 12)));
+
+        assertFalse(jatek.gepAutomatikusLepes());
+    }
+
+    @Test
     void automatikusGepiLepesSikeresenKijuttatjaAGepet() {
         CompetitionGame jatek = ujJatek(nyitottTabla());
 
@@ -240,6 +334,16 @@ class CompetitionGameTest {
 
         assertTrue(jatek.gepBefejezte());
         assertEquals(1, jatek.gepiLepesek());
+    }
+
+    @Test
+    void automatikusGepiLepesFeladastEredmenyezHaNincsSzabalyosLepes() {
+        CompetitionGame jatek = ujJatek(tablaMozgasNelkul());
+
+        assertFalse(jatek.gepAutomatikusLepes());
+
+        assertTrue(jatek.gepFeladta());
+        assertEquals(0, jatek.gepiLepesek());
     }
 
     @Test
@@ -324,6 +428,20 @@ class CompetitionGameTest {
     }
 
     @Test
+    void gepNyeriAVersenytHaKevesebbLepesbolJutKi() {
+        CompetitionGame jatek = ujJatek(tablaEgySzabadJarmuvel());
+
+        assertTrue(jatek.emberiLepes(new Move("J1", 1)));
+        assertTrue(jatek.emberiLepes(new Move("A", 12)));
+
+        assertTrue(jatek.gepiLepes(new Move("A", 12)));
+
+        assertTrue(jatek.jatekVege());
+        assertFalse(jatek.emberNyert());
+        assertEquals("Gép nyert!", jatek.eredmeny());
+    }
+
+    @Test
     void gepElobbJutKiMintAzEmber() {
         CompetitionGame jatek = ujJatek(nyitottTabla());
 
@@ -348,8 +466,6 @@ class CompetitionGameTest {
         assertEquals("Gép feladta. Játékos nyert!", jatek.eredmeny());
     }
 
-    // Az új emberNyert() metódus tesztjei.
-
     @Test
     void emberNyertHamisHaAJatekMegNemFejezodottBe() {
         CompetitionGame jatek = ujJatek(nyitottTabla());
@@ -361,32 +477,13 @@ class CompetitionGameTest {
     void emberNyertIgazHaAzEmberKevesebbLepesbolJutKi() {
         CompetitionGame jatek = ujJatek(tablaEgySzabadJarmuvel());
 
-        // Az ember egyetlen lépéssel kijut.
         assertTrue(jatek.emberiLepes(new Move("A", 12)));
 
-        // A gép előbb mozgat egy másik járművet,
-        // majd a céljárművet is kijuttatja.
         assertTrue(jatek.gepiLepes(new Move("J1", 1)));
         assertTrue(jatek.gepiLepes(new Move("A", 12)));
 
         assertTrue(jatek.jatekVege());
         assertTrue(jatek.emberNyert());
-    }
-
-    @Test
-    void emberNyertHamisHaAGepKevesebbLepesbolJutKi() {
-        CompetitionGame jatek = ujJatek(tablaEgySzabadJarmuvel());
-
-        // Az ember előbb mozgat egy másik járművet,
-        // majd kijuttatja a céljárművet.
-        assertTrue(jatek.emberiLepes(new Move("J1", 1)));
-        assertTrue(jatek.emberiLepes(new Move("A", 12)));
-
-        // A gép egyetlen lépéssel kijut.
-        assertTrue(jatek.gepiLepes(new Move("A", 12)));
-
-        assertTrue(jatek.jatekVege());
-        assertFalse(jatek.emberNyert());
     }
 
     @Test
@@ -419,5 +516,230 @@ class CompetitionGameTest {
 
         assertFalse(jatek.jatekVege());
         assertFalse(jatek.emberNyert());
+    }
+
+    @Test
+    void visszaallitottJatekMegorziAzAllapotat() {
+        Board emberiTabla = nyitottTabla();
+        Board gepiTabla = blokkoltTabla();
+
+        CompetitionGame jatek = new CompetitionGame(
+                emberiTabla,
+                gepiTabla,
+                ember(),
+                gep(),
+                AIDifficulty.KONNYU,
+                3,
+                5,
+                false,
+                false,
+                false
+        );
+
+        assertEquals(3, jatek.emberiLepesek());
+        assertEquals(5, jatek.gepiLepesek());
+        assertEquals(AIDifficulty.KONNYU, jatek.nehezseg());
+
+        assertEquals(emberiTabla, jatek.emberiTabla());
+        assertEquals(gepiTabla, jatek.gepiTabla());
+
+        assertFalse(jatek.emberBefejezte());
+        assertFalse(jatek.gepBefejezte());
+        assertFalse(jatek.gepFeladta());
+    }
+
+    @Test
+    void visszaallitottJatekMegorziABefejezettAllapotokat() {
+        CompetitionGame jatek = new CompetitionGame(
+                nyitottTabla(),
+                nyitottTabla(),
+                ember(),
+                gep(),
+                AIDifficulty.KONNYU,
+                2,
+                4,
+                true,
+                true,
+                false
+        );
+
+        assertTrue(jatek.emberBefejezte());
+        assertTrue(jatek.gepBefejezte());
+        assertFalse(jatek.gepFeladta());
+        assertTrue(jatek.jatekVege());
+    }
+
+    @Test
+    void visszaallitottJatekMegorziAGepFeladasat() {
+        CompetitionGame jatek = new CompetitionGame(
+                nyitottTabla(),
+                nyitottTabla(),
+                ember(),
+                gep(),
+                AIDifficulty.KONNYU,
+                2,
+                0,
+                true,
+                false,
+                true
+        );
+
+        assertTrue(jatek.emberBefejezte());
+        assertFalse(jatek.gepBefejezte());
+        assertTrue(jatek.gepFeladta());
+        assertTrue(jatek.jatekVege());
+        assertTrue(jatek.emberNyert());
+    }
+
+    @Test
+    void visszaallitoKonstruktorNullEmberiTablaraHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        null,
+                        nyitottTabla(),
+                        ember(),
+                        gep(),
+                        AIDifficulty.KONNYU,
+                        0,
+                        0,
+                        false,
+                        false,
+                        false
+                )
+        );
+    }
+
+    @Test
+    void visszaallitoKonstruktorNullGepiTablaraHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        null,
+                        ember(),
+                        gep(),
+                        AIDifficulty.KONNYU,
+                        0,
+                        0,
+                        false,
+                        false,
+                        false
+                )
+        );
+    }
+
+    @Test
+    void visszaallitoKonstruktorNullEmberiJatekosraHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        nyitottTabla(),
+                        null,
+                        gep(),
+                        AIDifficulty.KONNYU,
+                        0,
+                        0,
+                        false,
+                        false,
+                        false
+                )
+        );
+    }
+
+    @Test
+    void visszaallitoKonstruktorNullGepiJatekosraHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        nyitottTabla(),
+                        ember(),
+                        null,
+                        AIDifficulty.KONNYU,
+                        0,
+                        0,
+                        false,
+                        false,
+                        false
+                )
+        );
+    }
+
+    @Test
+    void visszaallitoKonstruktorNullNehezsegreHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        nyitottTabla(),
+                        ember(),
+                        gep(),
+                        null,
+                        0,
+                        0,
+                        false,
+                        false,
+                        false
+                )
+        );
+    }
+
+    @Test
+    void visszaallitoKonstruktorNegativEmberiLepesszamraHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        nyitottTabla(),
+                        ember(),
+                        gep(),
+                        AIDifficulty.KONNYU,
+                        -1,
+                        0,
+                        false,
+                        false,
+                        false
+                )
+        );
+    }
+
+    @Test
+    void visszaallitoKonstruktorNegativGepiLepesszamraHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        nyitottTabla(),
+                        ember(),
+                        gep(),
+                        AIDifficulty.KONNYU,
+                        0,
+                        -1,
+                        false,
+                        false,
+                        false
+                )
+        );
+    }
+
+    @Test
+    void visszaallitoKonstruktorHibasJatekostipusraHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CompetitionGame(
+                        nyitottTabla(),
+                        nyitottTabla(),
+                        gep(),
+                        ember(),
+                        AIDifficulty.KONNYU,
+                        0,
+                        0,
+                        false,
+                        false,
+                        false
+                )
+        );
     }
 }

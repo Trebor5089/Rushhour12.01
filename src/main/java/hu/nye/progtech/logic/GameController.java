@@ -4,20 +4,28 @@ package hu.nye.progtech.logic;
 import hu.nye.progtech.model.LeaderboardEntry;
 import hu.nye.progtech.model.Move;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
 
 public class GameController {
 
+    private static final int MAXIMALIS_GEP_LEPES = 1000;
+    private static final int RANGLISTA_MERETE = 10;
+
+    private static final Path MENTES_FAJL = Path.of(
+            "data",
+            "mentes.txt"
+    );
+
     private final CompetitionGame jatek;
     private final BoardPrinter megjelenito;
     private final Scanner scanner;
     private final LeaderboardRepository ranglistaTarolo;
+    private final GameSaveManager mentesKezelo;
 
     private boolean gyozelemElmentve;
-
-    private static final int MAXIMALIS_GEP_LEPES = 1000;
-    private static final int RANGLISTA_MERETE = 10;
 
     public GameController(CompetitionGame jatek) {
         this(jatek, new Scanner(System.in));
@@ -42,6 +50,7 @@ public class GameController {
         this.scanner = scanner;
         this.ranglistaTarolo = ranglistaTarolo;
         this.megjelenito = new BoardPrinter();
+        this.mentesKezelo = new GameSaveManager();
         this.gyozelemElmentve = false;
     }
 
@@ -60,8 +69,16 @@ public class GameController {
                     "Lépéseid száma: " + jatek.emberiLepesek()
             );
 
-            System.out.print("Mozgatandó jármű azonosítója: ");
+            System.out.print(
+                    "Mozgatandó jármű azonosítója (MENTES = mentés): "
+            );
+
             String azonosito = scanner.nextLine().trim();
+
+            if (azonosito.equalsIgnoreCase("MENTES")) {
+                jatekMentese();
+                continue;
+            }
 
             System.out.print("Elmozdulás (pl. 2, -1 vagy 3): ");
 
@@ -130,6 +147,28 @@ public class GameController {
 
         eredmenyMegjelenitese();
         ranglistaMegjelenitese();
+    }
+
+    private void jatekMentese() {
+
+        try {
+            mentesKezelo.mentes(
+                    jatek,
+                    jatek.nehezseg(),
+                    MENTES_FAJL
+            );
+
+            System.out.println(
+                    "A játékállás sikeresen elmentve ide: "
+                            + MENTES_FAJL
+            );
+
+        } catch (IOException | IllegalArgumentException hiba) {
+            System.out.println(
+                    "Nem sikerült elmenteni a játékot: "
+                            + hiba.getMessage()
+            );
+        }
     }
 
     private void gepLepesMegjelenitese() {

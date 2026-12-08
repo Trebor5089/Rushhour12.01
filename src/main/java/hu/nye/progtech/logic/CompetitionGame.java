@@ -21,6 +21,7 @@ public class CompetitionGame {
     private boolean gepFeladta;
 
     private final AIPlayer gepiVezerlo;
+    private final AIDifficulty nehezseg;
 
     public CompetitionGame(
             Board alapTabla,
@@ -57,6 +58,7 @@ public class CompetitionGame {
 
         this.emberiJatekos = emberiJatekos;
         this.gepiJatekos = gepiJatekos;
+        this.nehezseg = nehezseg;
 
         this.emberiTabla = new Board(
                 alapTabla.sorokSzama(),
@@ -80,6 +82,58 @@ public class CompetitionGame {
         this.gepiVezerlo = new AIPlayer(nehezseg);
     }
 
+    /**
+     * Mentett játékállapot visszaállítása.
+     */
+    public CompetitionGame(
+            Board emberiTabla,
+            Board gepiTabla,
+            Player emberiJatekos,
+            Player gepiJatekos,
+            AIDifficulty nehezseg,
+            int emberiLepesek,
+            int gepiLepesek,
+            boolean emberBefejezte,
+            boolean gepBefejezte,
+            boolean gepFeladta) {
+
+        if (emberiTabla == null || gepiTabla == null
+                || emberiJatekos == null || gepiJatekos == null
+                || nehezseg == null) {
+            throw new IllegalArgumentException(
+                    "A visszaállított játék adatai nem lehetnek null értékűek!"
+            );
+        }
+
+        if (emberiJatekos.gepiJatekos()
+                || !gepiJatekos.gepiJatekos()) {
+            throw new IllegalArgumentException(
+                    "A játékosok típusa nem megfelelő!"
+            );
+        }
+
+        if (emberiLepesek < 0 || gepiLepesek < 0) {
+            throw new IllegalArgumentException(
+                    "A lépésszám nem lehet negatív!"
+            );
+        }
+
+        this.emberiTabla = emberiTabla;
+        this.gepiTabla = gepiTabla;
+        this.emberiJatekos = emberiJatekos;
+        this.gepiJatekos = gepiJatekos;
+        this.nehezseg = nehezseg;
+
+        this.emberiLepesek = emberiLepesek;
+        this.gepiLepesek = gepiLepesek;
+
+        this.emberBefejezte = emberBefejezte;
+        this.gepBefejezte = gepBefejezte;
+        this.gepFeladta = gepFeladta;
+
+        this.gepiVezerlo = new AIPlayer(nehezseg);
+    }
+
     public Board emberiTabla() {
         return emberiTabla;
     }
@@ -94,6 +148,10 @@ public class CompetitionGame {
 
     public Player gepiJatekos() {
         return gepiJatekos;
+    }
+
+    public AIDifficulty nehezseg() {
+        return nehezseg;
     }
 
     public int emberiLepesek() {
@@ -198,7 +256,6 @@ public class CompetitionGame {
         return sikeres;
     }
 
-    // A gép feladja, ha nem tudja befejezni a feladványt.
     public void gepFelad() {
 
         if (!gepBefejezte) {
