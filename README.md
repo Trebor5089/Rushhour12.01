@@ -91,6 +91,7 @@ target/site/jacoco/index.html
 ## 9. Készítette
 
 - Név: Bartha Róbert
+- Neptun Kód: X086OH
 - Tantárgy: ProgTech
 - Intézmény: Nyíregházi Egyetem
 - Készítés éve: 2026
