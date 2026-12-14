@@ -92,13 +92,11 @@ A JaCoCo lefedettségi jelentés megnyitható böngészőben a következő útvo
 
 Plaintext
 target/site/jacoco/index.html
+
 10. Készítette
+
 Név: Bartha Róbert
-
 Neptun-kód: X086OH
-
 Tantárgy: Programozási technológiák (ProgTech)
-
 Intézmény: Nyíregyházi Egyetem
-
 Készítés éve: 2026
