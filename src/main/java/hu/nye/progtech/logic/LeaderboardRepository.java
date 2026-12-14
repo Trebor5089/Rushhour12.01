@@ -1,7 +1,8 @@
-
 package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.LeaderboardEntry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LeaderboardRepository {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(LeaderboardRepository.class);
 
     private static final String ALAP_ADATBAZIS =
             "data/rushhour.db";
@@ -70,8 +74,10 @@ public class LeaderboardRepository {
             }
 
             kezdoJatekosokFeltoltese();
+            LOGGER.info("Ranglista adatbázis inicializálva: {}", adatbazisUtvonal);
 
         } catch (Exception hiba) {
+            LOGGER.error("Nem sikerült létrehozni az adatbázist!", hiba);
             throw new IllegalStateException(
                     "Nem sikerült létrehozni az adatbázist!",
                     hiba
@@ -110,6 +116,7 @@ public class LeaderboardRepository {
             utasitas.executeBatch();
 
         } catch (SQLException hiba) {
+            LOGGER.error("Nem sikerült feltölteni a kezdő ranglistát!", hiba);
             throw new IllegalStateException(
                     "Nem sikerült feltölteni a kezdő ranglistát!",
                     hiba
@@ -138,8 +145,10 @@ public class LeaderboardRepository {
 
             utasitas.setString(1, jatekosNev.trim());
             utasitas.executeUpdate();
+            LOGGER.info("Győzelem rögzítve: {}", jatekosNev.trim());
 
         } catch (SQLException hiba) {
+            LOGGER.error("Nem sikerült elmenteni a győzelmet!", hiba);
             throw new IllegalStateException(
                     "Nem sikerült elmenteni a győzelmet!",
                     hiba
@@ -183,6 +192,7 @@ public class LeaderboardRepository {
             }
 
         } catch (SQLException hiba) {
+            LOGGER.error("Nem sikerült lekérdezni a ranglistát!", hiba);
             throw new IllegalStateException(
                     "Nem sikerült lekérdezni a ranglistát!",
                     hiba

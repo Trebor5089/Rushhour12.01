@@ -1,4 +1,3 @@
-
 package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.Board;
@@ -14,13 +13,27 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
+import java.util.Random;
 import java.util.Set;
 
 public class BoardGenerator {
 
     private static final int MAX_ELHELYEZESI_PROBA = 500;
 
-    private final java.util.Random veletlen = new java.util.Random();
+    private final Random veletlen;
+
+    public BoardGenerator() {
+        this(new Random());
+    }
+
+    public BoardGenerator(Random veletlen) {
+        if (veletlen == null) {
+            throw new IllegalArgumentException(
+                    "A véletlenszám-generátor nem lehet null!"
+            );
+        }
+        this.veletlen = veletlen;
+    }
 
     private record MegoldasAdat(
             int lepesekSzama,
@@ -645,22 +658,25 @@ public class BoardGenerator {
                 // Nem foglalhatja el a blokkolók lefelé vezető útját.
                 boolean utbanVan = false;
 
-                for (int oszlopBlokkolo : oszlopok) {
-                    for (int r = celSor; r <= celSor + 2; r++) {
-                        for (int k = 0; k < hossz; k++) {
-                            int jarmuSor = sor;
-                            int jarmuOszlop = oszlop;
+                for (int k = 0; k < hossz; k++) {
+                    int jarmuSor = sor;
+                    int jarmuOszlop = oszlop;
 
-                            if (tajolas == VehicleOrientation.VIZSZINTES) {
-                                jarmuOszlop += k;
-                            } else {
-                                jarmuSor += k;
-                            }
+                    if (tajolas == VehicleOrientation.VIZSZINTES) {
+                        jarmuOszlop += k;
+                    } else {
+                        jarmuSor += k;
+                    }
 
-                            if (jarmuSor == r
-                                    && jarmuOszlop == oszlopBlokkolo) {
-                                utbanVan = true;
-                            }
+                    if (jarmuSor == celSor && jarmuOszlop >= 2) {
+                        utbanVan = true;
+                    }
+
+                    for (int oszlopBlokkolo : oszlopok) {
+                        if (jarmuOszlop == oszlopBlokkolo
+                                && jarmuSor >= celSor
+                                && jarmuSor <= celSor + 2) {
+                            utbanVan = true;
                         }
                     }
                 }

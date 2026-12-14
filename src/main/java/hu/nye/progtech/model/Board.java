@@ -1,12 +1,12 @@
-
 package hu.nye.progtech.model;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
-public class Board {
+public final class Board {
 
     private final int sorokSzama;
     private final int oszlopokSzama;
@@ -23,7 +23,7 @@ public class Board {
         }
 
         // Ellenőrizzük, hogy minden járműnek egyedi azonosítója legyen.
-        Set<String> azonosítók = new HashSet<>();
+        Set<String> azonositok = new HashSet<>();
 
         for (Vehicle jarmu : jarmuvek) {
             if (jarmu == null) {
@@ -32,7 +32,7 @@ public class Board {
                 );
             }
 
-            if (!azonosítók.add(jarmu.azonosito())) {
+            if (!azonositok.add(jarmu.azonosito())) {
                 throw new IllegalArgumentException(
                         "A járművek azonosítójának egyedinek kell lennie!"
                 );
@@ -397,5 +397,36 @@ public class Board {
                 oszlopokSzama,
                 ujJarmuvek
         );
+    }
+
+    @Override
+    public boolean equals(Object objektum) {
+        if (this == objektum) {
+            return true;
+        }
+
+        if (objektum == null || getClass() != objektum.getClass()) {
+            return false;
+        }
+
+        Board masikTabla = (Board) objektum;
+
+        return sorokSzama == masikTabla.sorokSzama
+                && oszlopokSzama == masikTabla.oszlopokSzama
+                && jarmuvek.equals(masikTabla.jarmuvek);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(sorokSzama, oszlopokSzama, jarmuvek);
+    }
+
+    @Override
+    public String toString() {
+        return "Board{"
+                + "sorokSzama=" + sorokSzama
+                + ", oszlopokSzama=" + oszlopokSzama
+                + ", jarmuvek=" + jarmuvek
+                + '}';
     }
 }

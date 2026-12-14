@@ -1,4 +1,3 @@
-
 package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.Board;
@@ -7,12 +6,17 @@ import hu.nye.progtech.model.Position;
 import hu.nye.progtech.model.Vehicle;
 import hu.nye.progtech.model.VehicleColor;
 import hu.nye.progtech.model.VehicleOrientation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 public class Tutorial {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(Tutorial.class);
 
     private final BoardPrinter megjelenito;
     private final MoveValidator ellenorzo;
@@ -29,6 +33,8 @@ public class Tutorial {
                     "A bemenet nem lehet null!"
             );
         }
+
+        LOGGER.info("Tutorial elindítva.");
 
         System.out.println();
         System.out.println("==================================");
@@ -54,6 +60,10 @@ public class Tutorial {
         System.out.println("a pozitív elmozdulás jobbra vagy lefelé mozgat.");
         System.out.println();
         System.out.println("Nyomj ENTER-t a tutorial pálya megtekintéséhez!");
+
+        if (!scanner.hasNextLine()) {
+            return;
+        }
         scanner.nextLine();
 
         Board tabla = tutorialTablaLetrehozasa();
@@ -79,6 +89,10 @@ public class Tutorial {
             System.out.println();
             System.out.print("Mozgatandó jármű azonosítója: ");
 
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+
             String azonosito = scanner.nextLine().trim();
 
             if (azonosito.isEmpty()) {
@@ -96,6 +110,10 @@ public class Tutorial {
             }
 
             System.out.print("Elmozdulás: ");
+
+            if (!scanner.hasNextLine()) {
+                return;
+            }
 
             String eltoltasSzoveg = scanner.nextLine().trim();
 
@@ -144,7 +162,13 @@ public class Tutorial {
         System.out.println("a tábla jobb oldalán található kijáraton.");
         System.out.println();
         System.out.println("Nyomj ENTER-t a rendes játék indításához!");
+
+        if (!scanner.hasNextLine()) {
+            return;
+        }
         scanner.nextLine();
+
+        LOGGER.info("Tutorial sikeresen befejezve.");
     }
 
     private Board tutorialTablaLetrehozasa() {

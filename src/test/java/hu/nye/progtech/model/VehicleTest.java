@@ -1,4 +1,3 @@
-
 package hu.nye.progtech.model;
 
 import org.junit.jupiter.api.Test;
@@ -86,14 +85,23 @@ class VehicleTest {
     }
 
     @Test
-    void azonosAzonositojuJarmuvekEgyenloek() {
+    void azonosAdatokkalLetrehozottJarmuvekEgyenloek() {
         Vehicle elso = alapJarmu();
-        Vehicle masodik = new Vehicle(
-                "A", VehicleColor.KEK, 3,
-                VehicleOrientation.FUGGOLEGES, new Position(1, 1)
-        );
+        Vehicle masodik = alapJarmu();
 
         assertEquals(elso, masodik);
+        assertEquals(elso.hashCode(), masodik.hashCode());
+    }
+
+    @Test
+    void elteroPoziciojuJarmuvekNemEgyenloek() {
+        Vehicle elso = alapJarmu();
+        Vehicle masodik = new Vehicle(
+                "A", VehicleColor.PIROS, 2,
+                VehicleOrientation.VIZSZINTES, new Position(2, 1)
+        );
+
+        assertNotEquals(elso, masodik);
     }
 
     @Test
@@ -121,11 +129,6 @@ class VehicleTest {
     }
 
     @Test
-    void egyenloJarmuvekHashCodeErtekeAzonos() {
-        assertEquals(alapJarmu().hashCode(), alapJarmu().hashCode());
-    }
-
-    @Test
     void toStringTartalmazzaAJarmuAdatait() {
         Vehicle jarmu = alapJarmu();
 
@@ -134,6 +137,7 @@ class VehicleTest {
         assertTrue(jarmu.toString().contains("2"));
         assertTrue(jarmu.toString().contains("VIZSZINTES"));
     }
+
     @Test
     void csakSzokozokbolAlloAzonositoEsetenHibatDob() {
         assertThrows(

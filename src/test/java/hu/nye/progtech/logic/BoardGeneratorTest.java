@@ -1,4 +1,3 @@
-
 package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.Board;
@@ -11,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoardGeneratorTest {
 
-    private final BoardGenerator generalo = new BoardGenerator();
+    private final BoardGenerator generalo =
+            new BoardGenerator(new Random(42L));
+
+    @Test
+    void nullVeletlenGeneratorEsetenHibatDob() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new BoardGenerator(null)
+        );
+    }
 
     @Test
     void tulKevesSorEsetenHibatDob() {
@@ -266,20 +275,26 @@ class BoardGeneratorTest {
 
     @Test
     void tartalekPalyaCeljarmuveKijuttathato() {
-        Board tabla = generalo.tartalekPalyaGeneralasa(6, 12, 12);
+        for (int seed = 0; seed < 50; seed++) {
+            BoardGenerator determinisztikusGeneral =
+                    new BoardGenerator(new Random(seed));
 
-        for (int i = 1; i <= 4; i++) {
-            tabla = tabla.mozgat(
-                    new Move("J" + i, 1)
+            Board tabla = determinisztikusGeneral
+                    .tartalekPalyaGeneralasa(6, 12, 12);
+
+            for (int i = 1; i <= 4; i++) {
+                tabla = tabla.mozgat(
+                        new Move("J" + i, 1)
+                );
+            }
+
+            assertTrue(
+                    tabla.celjarmuKijuthat(
+                            new Move("A", tabla.oszlopokSzama())
+                    ),
+                    "A négy akadály elmozdítása után a céljárműnek ki kell jutnia!"
             );
         }
-
-        assertTrue(
-                tabla.celjarmuKijuthat(
-                        new Move("A", tabla.oszlopokSzama())
-                ),
-                "A négy akadály elmozdítása után a céljárműnek ki kell jutnia!"
-        );
     }
 
     private Board konnyuPalyaLetrehozasa() {

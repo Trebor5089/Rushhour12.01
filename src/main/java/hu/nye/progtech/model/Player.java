@@ -1,6 +1,6 @@
 package hu.nye.progtech.model;
 
-public class Player {
+public final class Player {
 
     private final String nev;
     private final boolean gepiJatekos;

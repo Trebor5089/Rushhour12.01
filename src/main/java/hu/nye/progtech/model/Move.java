@@ -1,7 +1,6 @@
-
 package hu.nye.progtech.model;
 
-public class Move {
+public final class Move {
 
     private final String azonosito;
     private final int eltoltas;

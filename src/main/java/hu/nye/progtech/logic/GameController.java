@@ -1,8 +1,9 @@
-
 package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.LeaderboardEntry;
 import hu.nye.progtech.model.Move;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -10,6 +11,9 @@ import java.util.List;
 import java.util.Scanner;
 
 public class GameController {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(GameController.class);
 
     private static final int MAXIMALIS_GEP_LEPES = 1000;
     private static final int RANGLISTA_MERETE = 10;
@@ -61,6 +65,12 @@ public class GameController {
     }
 
     public void indit() {
+
+        LOGGER.info(
+                "Verseny indítása: játékos={}, nehézség={}",
+                jatek.emberiJatekos().nev(),
+                jatek.nehezseg()
+        );
 
         System.out.println("=== RUSH HOUR VERSENY ===");
         System.out.println("Játékos: " + jatek.emberiJatekos().nev());
@@ -143,6 +153,11 @@ public class GameController {
 
                 if (jatek.emberiLepes(lepes)) {
 
+                    LOGGER.debug(
+                            "Sikeres játékoslépés: {} -> {}",
+                            azonosito,
+                            eltoltas
+                    );
                     System.out.println("Sikeres lépés!");
 
                     if (!jatek.gepBefejezte()
@@ -160,6 +175,7 @@ public class GameController {
         }
 
         System.out.println("\nKijuttattad a céljárművet!");
+        LOGGER.info("A játékos kijuttatta a céljárművet.");
 
         int gepiProbalkozasok = 0;
 
@@ -185,6 +201,7 @@ public class GameController {
                 && !jatek.gepFeladta()
                 && gepiProbalkozasok >= MAXIMALIS_GEP_LEPES) {
 
+            LOGGER.warn("A gép elérte a maximális lépéskorlátot.");
             System.out.println(
                     "A gép elérte az 1000 további lépéses korlátot."
             );
@@ -215,12 +232,15 @@ public class GameController {
                     MENTES_FAJL
             );
 
+            LOGGER.info("Játékállás elmentve: {}", MENTES_FAJL);
+
             System.out.println(
                     "A játékállás sikeresen elmentve ide: "
                             + MENTES_FAJL
             );
 
         } catch (IOException | IllegalArgumentException hiba) {
+            LOGGER.error("Hiba a játékállás mentésekor.", hiba);
             System.out.println(
                     "Nem sikerült elmenteni a játékot: "
                             + hiba.getMessage()
@@ -269,6 +289,7 @@ public class GameController {
         if (jatek.jatekVege()) {
 
             System.out.println(jatek.eredmeny());
+            LOGGER.info("Verseny vége: {}", jatek.eredmeny());
 
             if (jatek.emberNyert() && !gyozelemElmentve) {
 

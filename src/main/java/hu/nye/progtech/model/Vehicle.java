@@ -1,7 +1,8 @@
-
 package hu.nye.progtech.model;
 
-public class Vehicle {
+import java.util.Objects;
+
+public final class Vehicle {
 
     private final String azonosito;
     private final VehicleColor szin;
@@ -85,12 +86,16 @@ public class Vehicle {
 
         Vehicle masikJarmu = (Vehicle) objektum;
 
-        return azonosito.equals(masikJarmu.azonosito);
+        return hossz == masikJarmu.hossz
+                && azonosito.equals(masikJarmu.azonosito)
+                && szin == masikJarmu.szin
+                && tajolas == masikJarmu.tajolas
+                && kezdoPozicio.equals(masikJarmu.kezdoPozicio);
     }
 
     @Override
     public int hashCode() {
-        return java.util.Objects.hash(azonosito);
+        return Objects.hash(azonosito, szin, hossz, tajolas, kezdoPozicio);
     }
 
     @Override
