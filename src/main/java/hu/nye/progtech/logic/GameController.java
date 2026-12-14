@@ -28,6 +28,7 @@ public class GameController {
     private final Scanner scanner;
     private final LeaderboardRepository ranglistaTarolo;
     private final GameSaveManager mentesKezelo;
+    private final CoordinateParser koordinataErtelmezo;
 
     private boolean gyozelemElmentve;
     private boolean visszaAFomenube;
@@ -56,6 +57,7 @@ public class GameController {
         this.ranglistaTarolo = ranglistaTarolo;
         this.megjelenito = new BoardPrinter();
         this.mentesKezelo = new GameSaveManager();
+        this.koordinataErtelmezo = new CoordinateParser();
         this.gyozelemElmentve = false;
         this.visszaAFomenube = false;
     }
@@ -130,33 +132,24 @@ public class GameController {
             }
 
             System.out.print(
-                    "Elmozdulás (pl. 2, -1 vagy 3): "
+                    "Elmozdulás (pl. 2, -1) vagy célkoordináta (pl. f3, c4): "
             );
 
             if (!scanner.hasNextLine()) {
                 return;
             }
 
-            int eltoltas;
+            String celBemenet = scanner.nextLine().trim();
 
             try {
-                eltoltas = Integer.parseInt(
-                        scanner.nextLine().trim()
-                );
-            } catch (NumberFormatException hiba) {
-                System.out.println("Hibás számot adtál meg!");
-                continue;
-            }
-
-            try {
-                Move lepes = new Move(azonosito, eltoltas);
+                Move lepes = lepesErtelmezese(azonosito, celBemenet);
 
                 if (jatek.emberiLepes(lepes)) {
 
                     LOGGER.debug(
                             "Sikeres játékoslépés: {} -> {}",
-                            azonosito,
-                            eltoltas
+                            lepes.azonosito(),
+                            lepes.eltoltas()
                     );
                     System.out.println("Sikeres lépés!");
 
@@ -211,6 +204,25 @@ public class GameController {
 
         eredmenyMegjelenitese();
         ranglistaMegjelenitese();
+    }
+
+    private Move lepesErtelmezese(String azonosito, String celBemenet) {
+        if (celBemenet == null || celBemenet.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Hibás bevitel! Adj meg eltolást (pl. 2, -1) vagy célkoordinátát (pl. f3, c4)!"
+            );
+        }
+
+        try {
+            int eltoltas = Integer.parseInt(celBemenet);
+            return new Move(azonosito, eltoltas);
+        } catch (NumberFormatException ignored) {
+            return koordinataErtelmezo.lepestKiszamol(
+                    jatek.emberiTabla(),
+                    azonosito,
+                    celBemenet
+            );
+        }
     }
 
     private void jatekMenuKiirasa() {

@@ -1,4 +1,3 @@
-
 package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.Board;
@@ -8,6 +7,8 @@ import hu.nye.progtech.model.VehicleOrientation;
 
 public class BoardPrinter {
 
+    private static final int MAX_OSZLOPOK = 26;
+
     public void megjelenit(Board tabla) {
 
         if (tabla == null) {
@@ -16,6 +17,12 @@ public class BoardPrinter {
 
         int sorok = tabla.sorokSzama();
         int oszlopok = tabla.oszlopokSzama();
+
+        if (oszlopok > MAX_OSZLOPOK) {
+            throw new IllegalArgumentException(
+                    "Legfeljebb 26 oszlop jeleníthető meg betűkkel!"
+            );
+        }
 
         String[][] racs = new String[sorok][oszlopok];
 
@@ -46,16 +53,17 @@ public class BoardPrinter {
             }
         }
 
-        // Oszlopok számozása.
+        // Oszlopok betűzése (a, b, c...).
         System.out.print("    ");
 
         for (int oszlop = 0; oszlop < oszlopok; oszlop++) {
-            System.out.printf("%4d", oszlop + 1);
+            char oszlopBetu = (char) ('a' + oszlop);
+            System.out.printf("%4s", oszlopBetu);
         }
 
         System.out.println();
 
-        // A pálya sorainak megjelenítése.
+        // A pálya sorainak megjelenítése (1..N).
         for (int sor = 0; sor < sorok; sor++) {
 
             System.out.printf("%3d ", sor + 1);

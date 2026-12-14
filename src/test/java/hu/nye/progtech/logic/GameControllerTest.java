@@ -1,10 +1,13 @@
-
 package hu.nye.progtech.logic;
 
 import hu.nye.progtech.model.Board;
 import hu.nye.progtech.model.LeaderboardEntry;
 import hu.nye.progtech.model.Move;
 import hu.nye.progtech.model.Player;
+import hu.nye.progtech.model.Position;
+import hu.nye.progtech.model.Vehicle;
+import hu.nye.progtech.model.VehicleColor;
+import hu.nye.progtech.model.VehicleOrientation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -145,7 +148,7 @@ class GameControllerTest {
         verify(jatek, never()).emberiLepes(any(Move.class));
 
         assertTrue(kimenet.toString().contains(
-                "Hibás számot adtál meg!"
+                "A koordináta második része csak pozitív egész sorszám lehet (pl. c4)!"
         ));
     }
 
@@ -161,6 +164,42 @@ class GameControllerTest {
 
         verify(jatek, times(1)).emberiLepes(any(Move.class));
 
+        assertTrue(kimenet.toString().contains("Sikeres lépés!"));
+    }
+
+    @Test
+    void koordinatasLepesEsletenKiszamoljaEsTovabbitjaALepest() {
+        Board valosTabla = new Board(
+                6,
+                12,
+                List.of(
+                        new Vehicle(
+                                "A",
+                                VehicleColor.PIROS,
+                                2,
+                                VehicleOrientation.VIZSZINTES,
+                                new Position(2, 1)
+                        ),
+                        new Vehicle(
+                                "B",
+                                VehicleColor.KEK,
+                                2,
+                                VehicleOrientation.FUGGOLEGES,
+                                new Position(0, 8)
+                        )
+                )
+        );
+
+        when(jatek.emberiTabla()).thenReturn(valosTabla);
+        when(jatek.emberBefejezte()).thenReturn(false, true);
+        when(jatek.emberiLepes(any(Move.class))).thenReturn(true);
+
+        GameController vezerlo =
+                vezerloLetrehozasa("A\nf3\n");
+
+        vezerlo.indit();
+
+        verify(jatek, times(1)).emberiLepes(new Move("A", 3));
         assertTrue(kimenet.toString().contains("Sikeres lépés!"));
     }
 
